@@ -1,5 +1,6 @@
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
+import { verifyAuthToken } from './auth';
 
 let io: SocketIOServer | null = null;
 const roomViewers: Map<string, Set<string>> = new Map();
@@ -7,18 +8,29 @@ const roomViewers: Map<string, Set<string>> = new Map();
 export function initSocket(server: HttpServer): SocketIOServer {
   io = new SocketIOServer(server, {
     cors: {
-      origin: '*',
+      origin: process.env.CLIENT_URL || '*',
       methods: ['GET', 'POST'],
     },
   });
 
-  io.on('connection', (socket: Socket) => {
-    // Join personal notification room
-    socket.on('register_user', (userId: string) => {
-      if (userId) {
-        socket.join(`user:${userId}`);
+  // The user ID comes only from a verified token, never from the client's word.
+  // Visitors without one still connect, for live mission counts.
+  io.use(async (socket, next) => {
+    const token = socket.handshake.auth?.token;
+    if (typeof token === 'string') {
+      try {
+        socket.data.userId = (await verifyAuthToken(token)).id;
+      } catch {
+        // invalid or expired: stay anonymous
       }
-    });
+    }
+    next();
+  });
+
+  io.on('connection', (socket: Socket) => {
+    if (socket.data.userId) {
+      socket.join(`user:${socket.data.userId}`);
+    }
 
     // Mission room viewer tracking
     socket.on('join_mission', (missionId: string) => {
