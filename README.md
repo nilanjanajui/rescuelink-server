@@ -48,21 +48,21 @@ src/
 
 | Method | Route | Auth | Description |
 |---|---|---|---|
-| `GET` | `/missions` | Public | List missions (supports `search`, `disasterType`, `urgency`, `status`, `sort`, `page`, `pageSize`) |
-| `GET` | `/missions/:id` | Public | Get details for a single mission |
-| `POST` | `/missions` | User / Admin | Create a new disaster relief mission |
-| `GET` | `/missions/mine` | User / Admin | Fetch missions posted by the current user |
-| `GET` | `/missions/admin/all` | Admin Only | Fetch all platform missions across all users |
-| `PATCH` | `/missions/:id/status` | User / Admin | Toggle mission active/resolved status |
-| `DELETE` | `/missions/:id` | User / Admin | Delete a mission |
-| `GET` | `/updates?missionId=` | Public | Fetch real-time field updates for a mission |
-| `POST` | `/volunteer/join` | User / Admin | Volunteer signup for a mission |
-| `GET` | `/volunteer/my-signups` | User / Admin | Retrieve all missions joined by current user |
-| `GET` | `/dashboard` | Protected | Aggregated dashboard stats (posted count, joined count, platform metrics) |
-| `GET` | `/stats` | Public | Platform-wide aggregate metrics (rescued lives, volunteer hours) |
-| `POST` | `/contact` | Public | Contact form submission handler |
-| `POST` | `/subscriber` | Public | Newsletter subscription |
-| `GET` | `/testimonials` | Public | Fetch community testimonials for landing page |
+| `GET` | `/api/missions` | Public | List missions (supports `search`, `disasterType`, `urgency`, `status`, `sort`, `page`, `pageSize`) |
+| `GET` | `/api/missions/:id` | Public | Get details for a single mission |
+| `POST` | `/api/missions` | User / Admin | Create a new disaster relief mission |
+| `GET` | `/api/missions/mine` | User / Admin | Fetch missions posted by the current user |
+| `GET` | `/api/missions/admin/all` | Admin Only | Fetch all platform missions across all users |
+| `PATCH` | `/api/missions/:id/status` | User / Admin | Toggle mission active/resolved status |
+| `DELETE` | `/api/missions/:id` | User / Admin | Delete a mission |
+| `GET` | `/api/updates?missionId=` | Public | Fetch real-time field updates for a mission |
+| `POST` | `/api/volunteer-signups` | User / Admin | Volunteer signup for a mission |
+| `GET` | `/api/volunteer-signups/mine` | User / Admin | Retrieve all missions joined by current user |
+| `GET` | `/api/dashboard` | Protected | Aggregated dashboard stats (posted count, joined count, platform metrics) |
+| `GET` | `/api/stats` | Public | Platform-wide aggregate metrics (rescued lives, volunteer hours) |
+| `POST` | `/api/contact` | Public | Contact form submission handler |
+| `POST` | `/api/newsletter` | Public | Newsletter subscription |
+| `GET` | `/api/testimonials` | Public | Fetch community testimonials for landing page |
 
 Base URL for live API: `https://rescuelink-server.onrender.com`
 
@@ -95,7 +95,7 @@ Create `.env`:
 ```env
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
+AUTH_SERVER_URL=http://localhost:3000
 CLIENT_URL=http://localhost:3000
 ```
 
