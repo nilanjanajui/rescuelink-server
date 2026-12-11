@@ -4,6 +4,10 @@ const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'RescueLink <notifications@rescuelink.org>';
 
+// Names and messages are user text; show them as text, never as HTML.
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
 export async function sendEmail({
   to,
   subject,
@@ -48,8 +52,8 @@ export async function sendNewVolunteerNotification({
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; rounded: 12px;">
       <h2 style="color: #d97706;">RescueLink Alert</h2>
-      <p>Hi ${posterName || 'Coordinator'},</p>
-      <p>Great news! <strong>${volunteerName}</strong> has joined your mission: <strong>"${missionTitle}"</strong>.</p>
+      <p>Hi ${escapeHtml(posterName || 'Coordinator')},</p>
+      <p>Great news! <strong>${escapeHtml(volunteerName)}</strong> has joined your mission: <strong>"${escapeHtml(missionTitle)}"</strong>.</p>
       <p style="margin: 20px 0;">
         <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/missions/${missionId}" style="background: #dc2626; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; display: inline-block;">
           View Mission Details
@@ -84,11 +88,11 @@ export async function sendMissionUpdateNotification({
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; rounded: 12px;">
       <h2 style="color: #dc2626;">Mission Status Update</h2>
-      <p>Hi ${volunteerName || 'Volunteer'},</p>
-      <p>A new update was posted for a mission you joined: <strong>"${missionTitle}"</strong>.</p>
+      <p>Hi ${escapeHtml(volunteerName || 'Volunteer')},</p>
+      <p>A new update was posted for a mission you joined: <strong>"${escapeHtml(missionTitle)}"</strong>.</p>
       <div style="background: #f9fafb; padding: 16px; border-left: 4px solid #dc2626; margin: 16px 0; border-radius: 4px;">
-        <p style="margin: 0; font-weight: bold; color: #111;">${authorName}:</p>
-        <p style="margin: 6px 0 0 0; color: #374151;">"${updateMessage}"</p>
+        <p style="margin: 0; font-weight: bold; color: #111;">${escapeHtml(authorName)}:</p>
+        <p style="margin: 6px 0 0 0; color: #374151;">"${escapeHtml(updateMessage)}"</p>
       </div>
       <p style="margin: 20px 0;">
         <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/missions/${missionId}" style="background: #dc2626; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; display: inline-block;">
@@ -110,7 +114,7 @@ export async function sendWelcomeEmail({ email, name }: { email: string; name: s
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; rounded: 12px;">
       <h2 style="color: #dc2626;">Welcome to RescueLink!</h2>
-      <p>Hi ${name || 'there'},</p>
+      <p>Hi ${escapeHtml(name || 'there')},</p>
       <p>Thank you for joining <strong>RescueLink</strong> — the platform connecting disaster response teams, verified organizations, and volunteers in crisis situations.</p>
       <p style="margin: 20px 0;">
         <a href="${process.env.CLIENT_URL || 'http://localhost:3000'}/explore" style="background: #dc2626; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; display: inline-block;">

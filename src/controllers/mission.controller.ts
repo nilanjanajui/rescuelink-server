@@ -69,7 +69,8 @@ export const getMissions = async (req: Request, res: Response) => {
     if (disasterType) match.disasterType = disasterType;
     if (urgency) match.urgency = urgency;
     if (search) {
-      const regex = new RegExp(search, 'i');
+      // Treat the search box as plain text, not as a regex pattern.
+      const regex = new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       match.$or = [{ title: regex }, { location: regex }, { shortDescription: regex }];
     }
 
