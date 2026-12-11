@@ -15,6 +15,9 @@ const volunteerSignupSchema = new Schema<IVolunteerSignup>(
   { timestamps: true },
 );
 
+// One signup per user per mission, enforced by the database.
+volunteerSignupSchema.index({ missionId: 1, userId: 1 }, { unique: true });
+
 export default model<IVolunteerSignup>(
   'VolunteerSignup',
   volunteerSignupSchema,

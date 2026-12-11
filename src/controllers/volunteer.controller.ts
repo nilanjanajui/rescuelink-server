@@ -114,8 +114,14 @@ export const createSignup = async (req: Request, res: Response) => {
     }
 
     await VolunteerSignup.create({ missionId, userId: req.user!.id });
-    mission.volunteersJoined += 1;
-    await mission.save();
+
+    // $inc adds inside the database, so simultaneous joins are all counted.
+    const updated = await Mission.findByIdAndUpdate(
+      missionId,
+      { $inc: { volunteersJoined: 1 } },
+      { returnDocument: 'after' },
+    );
+    mission.volunteersJoined = updated?.volunteersJoined ?? mission.volunteersJoined + 1;
 
     // 1. Emit live Socket.IO update to mission page (progress bar tick-up)
     notifyMissionUpdated(missionId, mission.volunteersJoined);
@@ -168,6 +174,10 @@ export const createSignup = async (req: Request, res: Response) => {
 
     res.status(201).json({ joined: true, volunteersJoined: mission.volunteersJoined });
   } catch (err) {
+    // 11000 = the unique index refused a second signup (e.g. a double click)
+    if ((err as { code?: number }).code === 11000) {
+      return res.status(409).json({ message: 'You have already joined this mission' });
+    }
     res.status(500).json({ message: 'Failed to join mission' });
   }
 };
