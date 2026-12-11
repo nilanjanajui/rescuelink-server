@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, RequestHandler } from 'express';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -11,14 +11,20 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
+// We pick the extension, so an upload can never be served as HTML.
+const EXTENSIONS = new Map([
+  ['image/jpeg', '.jpg'],
+  ['image/png', '.png'],
+  ['image/webp', '.webp'],
+]);
+
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, uploadDir);
   },
   filename: (_req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-    const ext = path.extname(file.originalname) || '.jpg';
-    cb(null, `upload-${uniqueSuffix}${ext}`);
+    cb(null, `upload-${uniqueSuffix}${EXTENSIONS.get(file.mimetype)}`);
   },
 });
 
@@ -26,16 +32,27 @@ const upload = multer({
   storage,
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter: (_req, file, cb) => {
-    if (file.mimetype.startsWith('image/')) {
+    if (EXTENSIONS.has(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Only image files are allowed'));
+      cb(new Error('Only JPEG, PNG and WebP images are allowed'));
     }
   },
 });
 
+// Turns upload errors into a clear 400 response instead of a crash page.
+const receiveImage: RequestHandler = (req, res, next) => {
+  upload.single('image')(req, res, (err: unknown) => {
+    if (err) {
+      res.status(400).json({ message: err instanceof Error ? err.message : 'Upload failed' });
+      return;
+    }
+    next();
+  });
+};
+
 // POST /api/upload — upload single image
-router.post('/', verifyJWT, upload.single('image'), (req: Request, res: Response) => {
+router.post('/', verifyJWT, receiveImage, (req: Request, res: Response) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'No image file uploaded' });

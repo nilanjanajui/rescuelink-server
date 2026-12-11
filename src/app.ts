@@ -19,6 +19,9 @@ dotenv.config();
 
 const app = express();
 
+// Render sits behind a proxy; this makes upload links use https.
+app.set('trust proxy', 1);
+
 app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
 app.use(express.json());
 
