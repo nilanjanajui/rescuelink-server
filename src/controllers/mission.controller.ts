@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Mission from '../models/Mission';
 import VolunteerSignup from '../models/VolunteerSignup';
 import Update from '../models/Update';
+import HelpRequest from '../models/HelpRequest';
 import { geocodeLocation } from '../lib/geocoder';
 
 // Helper to resolve poster names & verification status from Better Auth's `user` collection
@@ -211,6 +212,9 @@ export const createMission = async (req: Request, res: Response) => {
     const estimatedHours = Number(body.estimatedHours) || 4;
     const locationStr = body.location as string;
     const coordinates = await geocodeLocation(locationStr);
+    if (!coordinates) {
+      return res.status(400).json({ message: "We couldn't find that place on the map. Try a nearby town or district name." });
+    }
 
     const imageUrl =
       typeof body.imageUrl === 'string' && body.imageUrl.trim()
@@ -267,6 +271,15 @@ export const updateMissionStatus = async (req: Request, res: Response) => {
 
     mission.status = status;
     await mission.save();
+
+    // Keep the help request that created this mission in step with it.
+    await HelpRequest.updateMany(
+      { missionId: mission._id, status: status === 'resolved' ? 'confirmed' : 'resolved' },
+      status === 'resolved'
+        ? { status: 'resolved', closedAt: new Date() }
+        : { status: 'confirmed', $unset: { closedAt: 1 } },
+    );
+
     res.json({ mission });
   } catch (err) {
     res.status(500).json({ message: 'Failed to update mission status' });
@@ -284,6 +297,7 @@ export const deleteMission = async (req: Request, res: Response) => {
       Mission.deleteOne({ _id: missionId }),
       VolunteerSignup.deleteMany({ missionId }),
       Update.deleteMany({ missionId }),
+      HelpRequest.updateMany({ missionId: mission._id, status: 'confirmed' }, { status: 'ready', $unset: { missionId: 1 } }),
     ]);
 
     res.json({ message: 'Mission deleted' });
