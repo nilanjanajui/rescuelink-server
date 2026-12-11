@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { createHelpRequest } from '../controllers/helpRequest.controller';
+import { verifyJWT } from '../middleware/verifyJWT';
+import { requireRole } from '../middleware/requireRole';
+import { createHelpRequest, listHelpRequests, reviewHelpRequest } from '../controllers/helpRequest.controller';
 
 // Generous on purpose: many phones in one area can share a mobile carrier IP.
 const limiter = rateLimit({
@@ -13,4 +15,6 @@ const limiter = rateLimit({
 
 const router = Router();
 router.post('/', limiter, createHelpRequest);
+router.get('/', verifyJWT, requireRole('admin'), listHelpRequests);
+router.patch('/:id', verifyJWT, requireRole('admin'), reviewHelpRequest);
 export default router;
