@@ -2,6 +2,8 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import HelpRequest from '../models/HelpRequest';
 import { parseHelpRequest, parseReview } from '../lib/helpRequestInput';
+import Mission from '../models/Mission';
+import { missingForConfirm, missionFields } from '../lib/missionFromRequest';
 
 // POST /api/help-requests — public, no login
 export const createHelpRequest = async (req: Request, res: Response) => {
@@ -61,7 +63,9 @@ export const reviewHelpRequest = async (req: Request, res: Response) => {
     try {
         const updated = await HelpRequest.findOneAndUpdate(
             { _id: id, status: { $in: OPEN } } as mongoose.QueryFilter<unknown>,
-            { ...fields, status: action === 'save' ? 'ready' : action === 'reject' ? 'rejected' : 'duplicate' },
+            action === 'save'
+                ? { ...fields, status: 'ready' }
+                : { ...fields, status: action === 'reject' ? 'rejected' : 'duplicate', closedAt: new Date() },
             { returnDocument: 'after', runValidators: true },
         );
         if (!updated) return res.status(409).json({ message: 'Request not found or already processed' });
@@ -69,5 +73,41 @@ export const reviewHelpRequest = async (req: Request, res: Response) => {
     } catch (err) {
         console.error('reviewHelpRequest failed:', (err as Error).message);
         res.status(500).json({ message: 'Could not update the request' });
+    }
+};
+
+
+// POST /api/help-requests/:id/confirm — admin. Creates exactly one public mission.
+export const confirmHelpRequest = async (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    if (!mongoose.isValidObjectId(id)) return res.status(400).json({ message: 'Invalid id' });
+
+    try {
+        const existing = await HelpRequest.findById(id).lean();
+        if (!existing || existing.status !== 'ready') {
+            return res.status(409).json({ message: 'Only requests saved as ready can be confirmed' });
+        }
+        const missing = missingForConfirm(existing as never);
+        if (missing.length) return res.status(400).json({ message: `Missing: ${missing.join(', ')}` });
+
+        // Claim the request first. A second click finds it already confirmed and stops here.
+        const missionId = new mongoose.Types.ObjectId();
+        const claimed = await HelpRequest.findOneAndUpdate(
+            { _id: id, status: 'ready' } as mongoose.QueryFilter<unknown>,
+            { status: 'confirmed', missionId },
+            { returnDocument: 'after' },
+        ).lean();
+        if (!claimed) return res.status(409).json({ message: 'Already confirmed' });
+
+        try {
+            await Mission.create({ _id: missionId, ...missionFields(claimed as never, req.user!.id) });
+        } catch (err) {
+            await HelpRequest.updateOne({ _id: id }, { status: 'ready', $unset: { missionId: 1 } });
+            throw err;
+        }
+        res.status(201).json({ missionId });
+    } catch (err) {
+        console.error('confirmHelpRequest failed:', (err as Error).message);
+        res.status(500).json({ message: 'Could not create the mission' });
     }
 };

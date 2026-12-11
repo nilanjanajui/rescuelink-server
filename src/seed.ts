@@ -21,6 +21,7 @@ import VolunteerSignup from './models/VolunteerSignup';
 import Update from './models/Update';
 import Testimonial from './models/Testimonial';
 import Subscriber from './models/Subscriber';
+import { geocodeLocation } from './lib/geocoder';
 
 // ---------------------------------------------------------------------------
 // Users
@@ -614,8 +615,21 @@ async function seed() {
   ]);
   console.log('Cleared existing app data');
 
+  // Every mission needs a real pin. Places that cannot be found are skipped, never put on Dhaka.
+  const located: { seed: MissionSeed; coordinates: { lat: number; lng: number } }[] = [];
+  for (const seed of MISSION_SEEDS) {
+    const coordinates = await geocodeLocation(seed.location);
+    if (!coordinates) {
+      console.warn(`Skipped "${seed.title}": could not locate "${seed.location}"`);
+      continue;
+    }
+    located.push({ seed, coordinates });
+    await new Promise((resolve) => setTimeout(resolve, 1100)); // Nominatim allows about 1 request per second
+  }
+
   const missions = await Mission.insertMany(
-    MISSION_SEEDS.map((m) => ({
+    located.map(({ seed: m, coordinates }) => ({
+      coordinates,
       title: m.title,
       shortDescription: m.shortDescription,
       fullDescription: m.fullDescription,
@@ -698,7 +712,7 @@ async function seed() {
     { email: 'alerts.subscriber1@example.com' },
     { email: 'alerts.subscriber2@example.com' },
   ]);
-  console.log('Seeded 2 newsletter subscribers');
+  console.log('Seed 2 newsletter subscribers');
 
   console.log('\nApp data seeding complete.');
 }

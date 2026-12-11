@@ -1,4 +1,4 @@
-import { Schema, model, Document, Types } from 'mongoose';
+import { Schema, model, Document } from 'mongoose';
 
 export interface IMission extends Document {
   title: string;
@@ -14,7 +14,7 @@ export interface IMission extends Document {
   images: string[];
   postedBy: string; // Better Auth user ID (string, not a Mongoose ref — different DB/collection ownership)
   estimatedHours: number;
-  coordinates?: {
+  coordinates: {
     lat: number;
     lng: number;
   };
@@ -45,9 +45,10 @@ const missionSchema = new Schema<IMission>(
     images: [{ type: String }],
     postedBy: { type: String, required: true },
     estimatedHours: { type: Number, default: 4 },
+    // No default on purpose: a mission without a real pin must not exist.
     coordinates: {
-      lat: { type: Number, default: 23.8103 },
-      lng: { type: Number, default: 90.4125 },
+      lat: { type: Number, required: true },
+      lng: { type: Number, required: true },
     },
   },
   { timestamps: true },

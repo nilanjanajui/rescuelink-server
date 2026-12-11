@@ -25,9 +25,9 @@ export function parseHelpRequest(body: unknown): Result {
     return { data };
 }
 
-
 export const NEEDS = ['rescue', 'medical', 'food', 'water', 'shelter', 'other'] as const;
 const URGENCIES = ['critical', 'moderate', 'low'] as const;
+const DISASTERS = ['flood', 'earthquake', 'fire', 'cyclone', 'other'] as const;
 const ACTIONS = ['save', 'reject', 'duplicate'] as const;
 
 type Review = {
@@ -37,7 +37,16 @@ type Review = {
     placeText?: string;
     peopleCount?: number;
     adminNote?: string;
+    disasterType?: (typeof DISASTERS)[number];
+    volunteersNeeded?: number;
+    publicSummary?: string;
+    pin?: { lat: number; lng: number };
 };
+
+// shortcut: Bangladesh-only bounding box, widen it if the service ever leaves Bangladesh.
+const inBangladesh = (lat: number, lng: number) => lat >= 20.5 && lat <= 26.7 && lng >= 88 && lng <= 92.8;
+
+const blank = (v: unknown) => v == null || v === '';
 
 // Admin edits. Only these fields can change; status is decided by `action`.
 export function parseReview(body: unknown): { data: Review } | { error: string } {
@@ -52,16 +61,49 @@ export function parseReview(body: unknown): { data: Review } | { error: string }
     const needs = Array.isArray(b.needs) ? b.needs : [];
     if (!needs.every((n) => NEEDS.includes(n as never))) return { error: 'Invalid need' };
 
-    const placeText = typeof b.placeText === 'string' ? b.placeText.trim().slice(0, 200) : undefined;
-    const adminNote = typeof b.adminNote === 'string' ? b.adminNote.trim().slice(0, 500) : undefined;
+    const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
 
+    const disasterType = b.disasterType as Review['disasterType'];
+    if (!blank(disasterType) && !DISASTERS.includes(disasterType as never)) return { error: 'Invalid disaster type' };
+
+    const whole = (v: unknown, max: number) => {
+        const n = Number(v);
+        return Number.isInteger(n) && n >= 1 && n <= max ? n : null;
+    };
     let peopleCount: number | undefined;
-    if (b.peopleCount != null && b.peopleCount !== '') {
-        peopleCount = Number(b.peopleCount);
-        if (!Number.isInteger(peopleCount) || peopleCount < 1 || peopleCount > 100000) return { error: 'Invalid people count' };
+    if (!blank(b.peopleCount)) {
+        const n = whole(b.peopleCount, 100000);
+        if (n === null) return { error: 'Invalid people count' };
+        peopleCount = n;
+    }
+    let volunteersNeeded: number | undefined;
+    if (!blank(b.volunteersNeeded)) {
+        const n = whole(b.volunteersNeeded, 1000);
+        if (n === null) return { error: 'Volunteers needed must be 1 to 1000' };
+        volunteersNeeded = n;
+    }
+
+    let pin: Review['pin'];
+    if (b.pin != null) {
+        const { lat, lng } = b.pin as Record<string, unknown>;
+        if (typeof lat !== 'number' || typeof lng !== 'number' || !inBangladesh(lat, lng)) {
+            return { error: 'Map pin must be inside Bangladesh (check latitude and longitude are not swapped)' };
+        }
+        pin = { lat, lng };
     }
 
     return {
-        data: { action, urgency: urgency ?? undefined, needs: [...new Set(needs)] as Review['needs'], placeText, peopleCount, adminNote },
+        data: {
+            action,
+            urgency: urgency ?? undefined,
+            needs: [...new Set(needs)] as Review['needs'],
+            placeText: text(b.placeText, 200),
+            peopleCount,
+            adminNote: text(b.adminNote, 500),
+            disasterType: blank(disasterType) ? undefined : disasterType,
+            volunteersNeeded,
+            publicSummary: text(b.publicSummary, 300),
+            pin,
+        },
     };
 }

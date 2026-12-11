@@ -1,9 +1,13 @@
 /**
- * Utility to convert location strings into lat/lng coordinates.
- * Contains preset coordinates for common Bangladesh locations with fallbacks.
+ * Converts a place name into lat/lng.
+ * Common Bangladesh places come from a built-in list; anything else is looked up
+ * on OpenStreetMap Nominatim. If the place cannot be found it returns null:
+ * the caller must refuse, never guess a location.
  */
 
-const KNOWN_LOCATIONS: Record<string, { lat: number; lng: number }> = {
+type Coords = { lat: number; lng: number };
+
+const KNOWN_LOCATIONS: Record<string, Coords> = {
   dhaka: { lat: 23.8103, lng: 90.4125 },
   sylhet: { lat: 24.8949, lng: 91.8687 },
   chittagong: { lat: 22.3569, lng: 91.7832 },
@@ -25,12 +29,11 @@ const KNOWN_LOCATIONS: Record<string, { lat: number; lng: number }> = {
   noakhali: { lat: 22.8696, lng: 91.0993 },
 };
 
-export async function geocodeLocation(locationStr: string): Promise<{ lat: number; lng: number }> {
-  if (!locationStr) {
-    return { lat: 23.8103, lng: 90.4125 }; // Default Dhaka
-  }
+export async function geocodeLocation(locationStr: string): Promise<Coords | null> {
+  const place = typeof locationStr === 'string' ? locationStr.trim() : '';
+  if (!place) return null;
 
-  const normalized = locationStr.toLowerCase();
+  const normalized = place.toLowerCase();
 
   for (const [key, coords] of Object.entries(KNOWN_LOCATIONS)) {
     if (normalized.includes(key)) {
@@ -44,22 +47,18 @@ export async function geocodeLocation(locationStr: string): Promise<{ lat: numbe
     }
   }
 
-  // Fallback to fetch from OpenStreetMap Nominatim API if unknown location
   try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(locationStr)}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(place)}`;
     const res = await fetch(url, { headers: { 'User-Agent': 'RescueLink/1.0' } });
     if (res.ok) {
       const data = (await res.json()) as Array<{ lat: string; lon: string }>;
-      if (data && data.length > 0) {
-        return {
-          lat: parseFloat(data[0].lat),
-          lng: parseFloat(data[0].lon),
-        };
-      }
+      const lat = parseFloat(data?.[0]?.lat);
+      const lng = parseFloat(data?.[0]?.lon);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng };
     }
-  } catch (err) {
-    // Return default on network failure
+  } catch {
+    // Network failure: report "not found" rather than guess a place.
   }
 
-  return { lat: 23.8103, lng: 90.4125 };
+  return null;
 }
