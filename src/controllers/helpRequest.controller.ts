@@ -4,6 +4,7 @@ import HelpRequest from '../models/HelpRequest';
 import { parseHelpRequest, parseReview } from '../lib/helpRequestInput';
 import Mission from '../models/Mission';
 import { missingForConfirm, missionFields } from '../lib/missionFromRequest';
+import { analyzeHelpRequest } from '../services/requestParsing/analyzeRequest';
 
 // POST /api/help-requests — public, no login
 export const createHelpRequest = async (req: Request, res: Response) => {
@@ -13,6 +14,7 @@ export const createHelpRequest = async (req: Request, res: Response) => {
     try {
         const request = await HelpRequest.create(parsed.data);
         res.status(201).json({ id: request._id });
+        void analyzeHelpRequest(String(request._id));
     } catch (err) {
         console.error('createHelpRequest failed:', (err as Error).message);
         res.status(500).json({ message: 'Could not save your request' });
