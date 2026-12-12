@@ -1,0 +1,98 @@
+[
+    {
+        "alias": "chittagong",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "ctg",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "comilla",
+        "district": "Cumilla"
+    },
+    {
+        "alias": "barisal",
+        "district": "Barishal"
+    },
+    {
+        "alias": "bogra",
+        "district": "Bogura"
+    },
+    {
+        "alias": "jessore",
+        "district": "Jashore"
+    },
+    {
+        "alias": "coxs bazar",
+        "district": "Cox's Bazar"
+    },
+    {
+        "alias": "cox bazar",
+        "district": "Cox's Bazar"
+    },
+    {
+        "alias": "coxsbazar",
+        "district": "Cox's Bazar"
+    },
+    {
+        "alias": "mirpur",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "uttara",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "mohammadpur",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "gulshan",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "dhanmondi",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "motijheel",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "মিরপুর",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "উত্তরা",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "পাহাড়তলী",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "pahartali",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "khulshi",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "agrabad",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "halishahar",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "patenga",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "চট্টগ্রাম",
+        "district": "Chattogram"
+    }
+]

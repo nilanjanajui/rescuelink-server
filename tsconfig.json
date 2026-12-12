@@ -5,12 +5,17 @@
     "moduleResolution": "Node",
     "verbatimModuleSyntax": false,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "strict": true,
     "rootDir": "src",
     "outDir": "dist",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }
