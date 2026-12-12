@@ -1,5 +1,6 @@
 import { analyze } from './index';
 import { buildAnalysis } from './combine';
+import { stripInstructions } from './sanitize';
 import { extractWithAI, LANGUAGES, AI_NEEDS, AI_URGENCIES, type AiResult, type Completer } from './aiExtract';
 import { accuracy, criticalScores, underTriage, overTriage, setScores, type Urgency } from './metrics';
 
@@ -48,7 +49,9 @@ export async function runEval(rows: Row[], complete: Completer | null) {
         let ai: AiResult | null = null;
         if (complete) {
             try {
-                ai = await extractWithAI(rules.masked, complete);
+                // same step as production: instruction-like clauses never reach the model
+                const clean = stripInstructions(rules.masked);
+                if (clean.text) ai = await extractWithAI(clean.text, complete);
             } catch {
                 // counted as an AI failure below
             }

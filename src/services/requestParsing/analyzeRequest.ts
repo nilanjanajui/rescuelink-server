@@ -2,6 +2,7 @@ import HelpRequest from '../../models/HelpRequest';
 import { analyze, findDuplicates } from './index';
 import { buildAnalysis } from './combine';
 import { extractWithAI, groqCompleter, groqModel, type Completer } from './aiExtract';
+import { stripInstructions } from './sanitize';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -13,18 +14,21 @@ export async function analyzeHelpRequest(id: string, complete: Completer | null 
         if (!request) return;
 
         const rules = analyze(request.message);
+        // The AI never sees instruction-like clauses; the keyword rules still read the full text.
+        const clean = stripInstructions(rules.masked);
 
         let ai = null;
         let error: string | undefined;
         try {
             if (!complete) throw new Error('GROQ_API_KEY is not set');
-            ai = await extractWithAI(rules.masked, complete);
+            if (!clean.text) throw new Error('Message holds only instructions to the AI');
+            ai = await extractWithAI(clean.text, complete);
         } catch (err) {
             error = (err as Error).message.slice(0, 200);
             console.error('AI extraction failed:', error);
         }
 
-        const analysis = buildAnalysis(rules, ai, error, groqModel());
+        const analysis = { ...buildAnalysis(rules, ai, error, groqModel()), instructionsRemoved: clean.removed };
 
         const recent = await HelpRequest.find({ _id: { $ne: id }, createdAt: { $gte: new Date(Date.now() - DAY) } })
             .select('phone message createdAt analysis.place.district.id')
