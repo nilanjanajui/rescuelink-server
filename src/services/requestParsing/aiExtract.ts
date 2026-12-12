@@ -39,7 +39,7 @@ Phone numbers were replaced by [phone].
 - needs: every kind of help asked for now. Do not include help the person says they no longer need.
 - placeText: the place words copied exactly as written in the message, or null. Never guess or add a place.
 - peopleCount: the number of people needing help if stated, otherwise null. Never guess.
-- urgency: critical = a life is in danger now. moderate = help needed within about a day. low = no immediate need.
+- urgency: critical = a life is in danger now (including childbirth or labour pains, severe bleeding or injury), or a child, elderly or sick person has had no food or drinking water for 2 or more days. moderate = help needed within about a day, or a plea for help with no details at all ("help", "nothing left"). A stated need for food, water, shelter, medicine or sanitation is at least moderate, even when everyone is safe. low = no need within about a day: a question, an offer to help, or a damage report with no request. Words used loosely ("dying of hunger" as a joke) are not danger: judge the real situation.
 - summary: one short English sentence. Do not include names or phone numbers.`;
 
 export function validateAiResult(raw: unknown): AiResult {

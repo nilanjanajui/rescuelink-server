@@ -20,6 +20,7 @@ const analysisSchema = new Schema(
         summary: String,
         place: Schema.Types.Mixed,
         duplicates: [new Schema({ id: String, reason: String }, { _id: false })],
+        instructionsRemoved: [String],
         analyzedAt: Date,
     },
     { _id: false },

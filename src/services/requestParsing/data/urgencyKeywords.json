@@ -3,25 +3,34 @@
         {
             "id": "trapped",
             "forms": [
-                "আটকা",
-                "আটকে",
-                "atka",
-                "atke",
-                "atkey",
-                "atkiye",
+                "আটকে আছি",
+                "আটকা পড়েছি",
+                "আটকা পড়ছি",
+                "আটকে পড়েছি",
+                "atke achi",
+                "atke asi",
+                "atka porsi",
+                "atka poreche",
+                "atke poreche",
                 "trapped",
-                "stuck"
+                "stuck inside",
+                "stuck on the roof",
+                "আটকে আছে",
+                "আটকা আছে",
+                "atke ache",
+                "atke ase"
             ]
         },
         {
             "id": "drowning",
             "forms": [
-                "ডুবে",
                 "ডুবছে",
                 "ডুবে যাচ্ছি",
-                "dube",
+                "ডুবে যাচ্ছে",
                 "dubche",
                 "dubtese",
+                "dube jacchi",
+                "drowning",
                 "drown"
             ]
         },
