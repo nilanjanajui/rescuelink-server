@@ -43,3 +43,9 @@ next-env.d.ts
 !.env.example
 dist/
 public/uploads/
+
+eval/.ai-cache.json
+eval/results-all.md
+eval/results-all.json
+eval/results-all-rules.*
+eval/results-all.*

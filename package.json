@@ -29,6 +29,7 @@
     "seed": "ts-node-dev --transpile-only src/seed.ts",
     "test": "tsx --test test/*.test.ts",
     "analyze": "tsx scripts/analyze.ts",
-    "build:gazetteer": "node scripts/build-gazetteer.mjs"
+    "build:gazetteer": "node scripts/build-gazetteer.mjs",
+    "evaluate": "tsx scripts/evaluate.ts"
   }
 }
