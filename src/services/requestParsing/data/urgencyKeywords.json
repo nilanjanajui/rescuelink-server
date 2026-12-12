@@ -1,0 +1,204 @@
+{
+    "critical": [
+        {
+            "id": "trapped",
+            "forms": [
+                "আটকা",
+                "আটকে",
+                "atka",
+                "atke",
+                "atkey",
+                "atkiye",
+                "trapped",
+                "stuck"
+            ]
+        },
+        {
+            "id": "drowning",
+            "forms": [
+                "ডুবে",
+                "ডুবছে",
+                "ডুবে যাচ্ছি",
+                "dube",
+                "dubche",
+                "dubtese",
+                "drown"
+            ]
+        },
+        {
+            "id": "water-neck-deep",
+            "forms": [
+                "গলা পর্যন্ত",
+                "বুক পর্যন্ত",
+                "gola porjonto",
+                "buk porjonto",
+                "neck deep",
+                "chest deep"
+            ]
+        },
+        {
+            "id": "unconscious",
+            "forms": [
+                "অজ্ঞান",
+                "ogyan",
+                "ojnan",
+                "unconscious",
+                "fainted"
+            ]
+        },
+        {
+            "id": "bleeding",
+            "forms": [
+                "রক্ত",
+                "রক্তক্ষরণ",
+                "rokto",
+                "rakto",
+                "bleeding"
+            ]
+        },
+        {
+            "id": "not-breathing",
+            "forms": [
+                "শ্বাস নিতে পারছে না",
+                "shash nite parche na",
+                "not breathing",
+                "cant breathe"
+            ]
+        },
+        {
+            "id": "heart-attack",
+            "forms": [
+                "হার্ট অ্যাটাক",
+                "হৃদরোগ",
+                "heart attack",
+                "hart attack"
+            ]
+        },
+        {
+            "id": "fire",
+            "forms": [
+                "আগুন",
+                "agun",
+                "fire"
+            ]
+        },
+        {
+            "id": "collapse",
+            "forms": [
+                "ভেঙে পড়েছে",
+                "bhenge poreche",
+                "bhenge porse",
+                "collapsed"
+            ]
+        },
+        {
+            "id": "snake-bite",
+            "forms": [
+                "সাপে কেটেছে",
+                "সাপে কাটা",
+                "sape kateche",
+                "sape kata",
+                "snake bite",
+                "snakebite"
+            ]
+        },
+        {
+            "id": "dying",
+            "forms": [
+                "মারা যাচ্ছে",
+                "মরে যাবে",
+                "mara jacche",
+                "more jabe",
+                "dying"
+            ]
+        }
+    ],
+    "moderate": [
+        {
+            "id": "no-food",
+            "forms": [
+                "খাবার নেই",
+                "খাবার নাই",
+                "khabar nei",
+                "khabar nai",
+                "no food"
+            ]
+        },
+        {
+            "id": "no-water",
+            "forms": [
+                "পানি নেই",
+                "পানি নাই",
+                "pani nei",
+                "pani nai",
+                "no water"
+            ]
+        },
+        {
+            "id": "medicine",
+            "forms": [
+                "ওষুধ",
+                "ঔষধ",
+                "ইনসুলিন",
+                "oshudh",
+                "oushodh",
+                "medicine",
+                "insulin"
+            ]
+        },
+        {
+            "id": "pregnant",
+            "forms": [
+                "গর্ভবতী",
+                "প্রসব",
+                "gorbhoboti",
+                "pregnant"
+            ]
+        },
+        {
+            "id": "child",
+            "forms": [
+                "শিশু",
+                "বাচ্চা",
+                "shishu",
+                "bacca",
+                "baby",
+                "infant"
+            ]
+        },
+        {
+            "id": "elderly",
+            "forms": [
+                "বৃদ্ধ",
+                "বয়স্ক",
+                "briddho",
+                "boyoshko",
+                "elderly"
+            ]
+        },
+        {
+            "id": "injured",
+            "forms": [
+                "আহত",
+                "ahoto",
+                "injured"
+            ]
+        },
+        {
+            "id": "sick",
+            "forms": [
+                "অসুস্থ",
+                "osustho",
+                "sick"
+            ]
+        },
+        {
+            "id": "home-damaged",
+            "forms": [
+                "ঘর ভেঙে",
+                "ghor bhenge",
+                "house damaged"
+            ]
+        }
+    ]
+}

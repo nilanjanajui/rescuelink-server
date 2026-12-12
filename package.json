@@ -27,6 +27,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "ts-node-dev --transpile-only src/seed.ts",
-    "test": "tsx --test test/*.test.ts"
+    "test": "tsx --test test/*.test.ts",
+    "analyze": "tsx scripts/analyze.ts",
+    "build:gazetteer": "node scripts/build-gazetteer.mjs"
   }
 }
