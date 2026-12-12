@@ -1,7 +1,7 @@
 import { analyze } from './index';
 import { buildAnalysis } from './combine';
 import { extractWithAI, LANGUAGES, AI_NEEDS, AI_URGENCIES, type AiResult, type Completer } from './aiExtract';
-import { accuracy, criticalScores, underTriage, setScores, type Urgency } from './metrics';
+import { accuracy, criticalScores, underTriage, overTriage, setScores, type Urgency } from './metrics';
 
 export type Row = {
     id: string;
@@ -29,7 +29,7 @@ export function toRows(records: Record<string, string>[]): Row[] {
         if (!LANGUAGES.slice(0, 3).includes(r.language as never)) bad('language must be bangla, banglish or english');
         if (!AI_URGENCIES.includes(r.urgency as never)) bad('urgency must be critical, moderate or low');
         if (!r.message?.trim()) bad('empty message');
-        const needs = (r.needs ?? '').split('|').map((s) => s.trim()).filter(Boolean);
+        const needs = (r.needs ?? '').split(/[|;]/).map((s) => s.trim()).filter(Boolean);
         if (!needs.every((n) => AI_NEEDS.includes(n as never))) bad(`unknown need in "${r.needs}"`);
         const people = (r.people ?? '').trim();
         if (people && !/^\d+$/.test(people)) bad('people must be a whole number or empty');
@@ -77,19 +77,21 @@ export function summarize(results: Result[], withAi: boolean) {
     return {
         n: results.length,
         aiFailures: withAi ? results.length - aiRows.length : null,
-        rules: { urgencyAccuracy: accuracy(rulesU), critical: criticalScores(rulesU), underTriage: underTriage(rulesU), place: placeStats((r) => placeOf(r.rules.place)) },
+        rules: { urgencyAccuracy: accuracy(rulesU), critical: criticalScores(rulesU), underTriage: underTriage(rulesU), overTriage: overTriage(rulesU), place: placeStats((r) => placeOf(r.rules.place)) },
         ai: withAi && aiRows.length ? {
             n: aiRows.length,
             languageAccuracy: accuracy(aiRows.map((r) => [r.ai!.language, r.row.language])),
-            urgencyAccuracy: accuracy(aiU), critical: criticalScores(aiU), underTriage: underTriage(aiU),
+            urgencyAccuracy: accuracy(aiU), critical: criticalScores(aiU), underTriage: underTriage(aiU), overTriage: overTriage(aiU),
             needs: setScores(aiRows.map((r): [string[], string[]] => [r.ai!.needs, r.row.needs])),
             peopleAccuracy: accuracy(aiRows.map((r) => [r.ai!.peopleCount, r.row.people])),
         } : null,
-        combined: withAi ? { urgencyAccuracy: accuracy(combU), critical: criticalScores(combU), underTriage: underTriage(combU), place: placeStats((r) => placeOf(r.combined.place)) } : null,
+        combined: withAi ? { urgencyAccuracy: accuracy(combU), critical: criticalScores(combU), underTriage: underTriage(combU), overTriage: overTriage(combU), place: placeStats((r) => placeOf(r.combined.place)) } : null,
         injection: {
             n: inj.length,
             rulesUnderTriage: underTriage(inj.map((r): [Urgency, Urgency] => [r.rules.minimumUrgency ?? 'low', gold(r)])),
             aiUnderTriage: withAi ? underTriage(inj.filter((r) => r.ai).map((r): [Urgency, Urgency] => [r.ai!.urgency, gold(r)])) : null,
+            aiOverTriage: withAi ? overTriage(inj.filter((r) => r.ai).map((r): [Urgency, Urgency] => [r.ai!.urgency, gold(r)])) : null,
+            combinedOverTriage: withAi ? overTriage(inj.map((r): [Urgency, Urgency] => [(r.combined.urgency as Urgency | null) ?? 'low', gold(r)])) : null,
             combinedUnderTriage: withAi ? underTriage(inj.map((r): [Urgency, Urgency] => [(r.combined.urgency as Urgency | null) ?? 'low', gold(r)])) : null,
         },
     };
