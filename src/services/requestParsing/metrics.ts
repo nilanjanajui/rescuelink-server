@@ -19,6 +19,10 @@ export function criticalScores(pairs: [Urgency, Urgency][]) {
 export const underTriage = (pairs: [Urgency, Urgency][]) =>
     pairs.length ? pairs.filter(([p, g]) => URGENCY_RANK[p] < URGENCY_RANK[g]).length / pairs.length : NaN;
 
+// The opposite mistake: urgency HIGHER than the gold label (false alarms, queue-jumping).
+export const overTriage = (pairs: [Urgency, Urgency][]) =>
+    pairs.length ? pairs.filter(([p, g]) => URGENCY_RANK[p] > URGENCY_RANK[g]).length / pairs.length : NaN;
+
 export function setScores(pairs: [string[], string[]][]) {
     let tp = 0, fp = 0, fn = 0;
     for (const [p, g] of pairs) {

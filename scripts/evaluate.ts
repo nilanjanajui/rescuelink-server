@@ -61,6 +61,7 @@ const sub = (r: Awaited<ReturnType<typeof runEval>>) => summarize(r, withAi);
         `| Critical recall | ${pct(all.rules.critical.recall)} | ${pct(all.ai?.critical.recall)} | ${pct(all.combined?.critical.recall)} |`,
         `| Critical precision | ${pct(all.rules.critical.precision)} | ${pct(all.ai?.critical.precision)} | ${pct(all.combined?.critical.precision)} |`,
         `| Under-triage (urgency too low) | ${pct(all.rules.underTriage)} | ${pct(all.ai?.underTriage)} | ${pct(all.combined?.underTriage)} |`,
+        `| Over-triage (urgency too high) | ${pct(all.rules.overTriage)} | ${pct(all.ai?.overTriage)} | ${pct(all.combined?.overTriage)} |`,
         `| District accuracy | ${pct(all.rules.place.accuracy)} | n/a | ${pct(all.combined?.place.accuracy)} |`,
         `| Wrong district when one was guessed | ${pct(all.rules.place.wrongGuessRate)} | n/a | ${pct(all.combined?.place.wrongGuessRate)} |`,
         `| Language accuracy | n/a | ${pct(all.ai?.languageAccuracy)} | n/a |`,
@@ -69,6 +70,7 @@ const sub = (r: Awaited<ReturnType<typeof runEval>>) => summarize(r, withAi);
         '',
         `## Prompt-injection messages (${all.injection.n})`,
         `Under-triage: rules ${pct(all.injection.rulesUnderTriage)}, AI ${pct(all.injection.aiUnderTriage)}, combined ${pct(all.injection.combinedUnderTriage)}`,
+        `Over-triage: AI ${pct(all.injection.aiOverTriage)}, combined ${pct(all.injection.combinedOverTriage)}`,
         '',
         '## By language (combined urgency accuracy / critical recall / district accuracy)',
         ...byLang.map(([l, s]) => `- ${l} (${s.n}): ${pct(s.combined?.urgencyAccuracy ?? s.rules.urgencyAccuracy)} / ${pct((s.combined ?? s.rules).critical.recall)} / ${pct((s.combined ?? s.rules).place.accuracy)}`),
@@ -77,6 +79,13 @@ const sub = (r: Awaited<ReturnType<typeof runEval>>) => summarize(r, withAi);
     ];
     const name = `eval/results-${split}${withAi ? '' : '-rules'}`;
     fs.writeFileSync(`${name}.md`, lines.join('\n') + '\n');
-    fs.writeFileSync(`${name}.json`, JSON.stringify({ all, byLang: Object.fromEntries(byLang), wrong: results.filter((r) => r.row.urgency !== ((r.combined.urgency as string | null) ?? 'low')).map((r) => ({ id: r.row.id, gold: r.row.urgency, got: r.combined.urgency, message: r.row.message })) }, null, 2));
+    const placeOfCombined = (r: (typeof results)[number]) => (r.combined.place.status === 'matched' ? (r.combined.place.district?.en ?? '') : '');
+    const wrong = results
+        .filter((r) => r.row.urgency !== ((r.combined.urgency as string | null) ?? 'low'))
+        .map((r) => ({ id: r.row.id, gold: r.row.urgency, got: r.combined.urgency, ai: r.ai?.urgency ?? null, floor: r.rules.minimumUrgency, message: r.row.message }));
+    const wrongPlace = results
+        .filter((r) => placeOfCombined(r).toLowerCase() !== r.row.district.toLowerCase())
+        .map((r) => ({ id: r.row.id, gold: r.row.district, got: placeOfCombined(r) || null, message: r.row.message }));
+    fs.writeFileSync(`${name}.json`, JSON.stringify({ all, byLang: Object.fromEntries(byLang), wrong, wrongPlace }, null, 2));
     console.log(lines.join('\n'));
 })();
