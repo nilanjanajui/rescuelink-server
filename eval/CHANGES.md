@@ -10,3 +10,12 @@ First 15 test rows (z11 to z25) were run early, so they were moved to tune.
 Result: urgency 89.3%, critical recall 95.7%, under-triage 2.7%, over-triage 8.0%.
 Known limits: keyword floor ignores negation ("nobody was injured" still fires), x20 "dying of hunger lol", y20 ambiguous "পানি নেই".
 Code frozen. All test rows come from new batches and have not been run.
+
+2026-12-13: final test, 150 rows, one run, code at tag eval-freeze-2: urgency 74.0%, critical recall 73.8%, under-triage 16.0%, over-triage 10.0%. Second-labeller file removed (not independent).
+
+
+## 2026-12-13: v2 (built from error analysis of the v1 test set a-f)
+Floor no longer overrides AI (only used if AI fails). Short message (50 chars or less, no place) cannot be low.
+A prompt that listed example critical situations lowered critical recall on tune (95.7% to 87.0%: diabetic crisis and stroke signs missed). Reverted to the shorter wording.
+v2 tune: urgency 90.7%, critical recall 95.7%, under-triage 2.7%, over-triage 6.7%.
+v2 is evaluated once on fresh batches g-l in eval/messages-v2.csv (not used for any change).

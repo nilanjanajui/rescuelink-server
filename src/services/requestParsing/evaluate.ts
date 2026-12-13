@@ -52,8 +52,8 @@ export async function runEval(rows: Row[], complete: Completer | null) {
                 // same step as production: instruction-like clauses never reach the model
                 const clean = stripInstructions(rules.masked);
                 if (clean.text) ai = await extractWithAI(clean.text, complete);
-            } catch {
-                // counted as an AI failure below
+            } catch (err) {
+                console.error(`AI failed for ${row.id}: ${(err as Error).message}`);
             }
         }
         out.push({ row, rules, ai, combined: buildAnalysis(rules, ai) });

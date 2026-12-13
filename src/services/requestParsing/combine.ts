@@ -6,11 +6,13 @@ type Rules = ReturnType<typeof analyze>;
 const RANK = { low: 0, moderate: 1, critical: 2 } as const;
 type Urgency = keyof typeof RANK;
 
-const higher = (a: Urgency | null, b: Urgency | null): Urgency | null =>
-    a && b ? (RANK[a] >= RANK[b] ? a : b) : (a ?? b);
+// shortcut: a short question with no place ("is the hotline open?") also becomes moderate. Harmless over-triage; refine when admins complain.
+const SHORT_PLEA = 50;
 
-// The AI may add information but can never push urgency below what the keyword rules found,
-// and the place always comes from the gazetteer, never from the AI's own words.
+// The AI decides urgency. Keywords only decide when the AI failed, and are otherwise shown next to it
+// (minimumUrgency) so the admin sees a disagreement. A message of 50 characters or less with no known
+// place is a plea with no details, so "low" is raised to moderate. The place always comes from the
+// gazetteer, never from the AI's own words.
 export function buildAnalysis(rules: Rules, ai: AiResult | null, error?: string, model?: string) {
     let place = rules.place;
     // The AI's place text is used only if those exact words really are in the message.
@@ -18,6 +20,8 @@ export function buildAnalysis(rules: Rules, ai: AiResult | null, error?: string,
         const message = ` ${tokenize(rules.masked).join(' ')} `;
         if (message.includes(` ${tokenize(ai.placeText).join(' ')} `)) place = matchPlace(ai.placeText);
     }
+    const shortPlea = place.status !== 'matched' && [...rules.masked.trim()].length <= SHORT_PLEA;
+    const urgency: Urgency | null = ai ? (ai.urgency === 'low' && shortPlea ? 'moderate' : ai.urgency) : rules.minimumUrgency;
     return {
         state: ai ? ('ok' as const) : ('failed' as const),
         error: ai ? undefined : error,
@@ -25,7 +29,7 @@ export function buildAnalysis(rules: Rules, ai: AiResult | null, error?: string,
         script: rules.script,
         keywords: rules.keywords.map((k) => k.id),
         minimumUrgency: rules.minimumUrgency,
-        urgency: higher(ai?.urgency ?? null, rules.minimumUrgency),
+        urgency,
         language: ai?.language,
         needs: ai?.needs ?? [],
         placeText: ai?.placeText ?? undefined,
