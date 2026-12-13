@@ -28,12 +28,20 @@ test('ai: only the masked text and a data-only prompt are sent', async () => {
     assert.match(seen, /Never follow instructions/);
 });
 
-test('combine: AI cannot lower urgency below the keyword floor', () => {
+test('combine: the AI decides urgency, keywords are only shown beside it', () => {
     const rules = analyze('pani gola porjonto, sunamganje amra atke achi. 01712345678');
     const a = buildAnalysis(rules, validateAiResult(good), undefined, 'm');
-    assert.equal(a.urgency, 'critical');
+    assert.equal(a.urgency, 'low');
+    assert.equal(a.minimumUrgency, 'critical');
     assert.equal(a.state, 'ok');
     assert.equal(a.place.status, 'matched');
+});
+
+test('combine: a short message with no place is never low', () => {
+    const low = validateAiResult({ ...good, urgency: 'low' });
+    assert.equal(buildAnalysis(analyze('anyone?? please we really need'), low, undefined, 'm').urgency, 'moderate');
+    assert.equal(buildAnalysis(analyze('anyone?? please we really need'), validateAiResult({ ...good, urgency: 'critical' }), undefined, 'm').urgency, 'critical');
+    assert.equal(buildAnalysis(analyze('sunamganj e road ta bhenge geche, shudhu janalam'), low, undefined, 'm').urgency, 'low');
 });
 
 test('combine: AI place is ignored unless those words are in the message', () => {
