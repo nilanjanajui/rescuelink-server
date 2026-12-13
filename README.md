@@ -1,5 +1,7 @@
 # 🛟 RescueLink — Server
 
+![CI](https://github.com/nilanjanajui/rescuelink-server/actions/workflows/ci.yml/badge.svg)
+
 The backend API for **RescueLink**, a disaster relief coordination platform. Built with Node.js, Express, and TypeScript, backed by MongoDB. It also contains an AI-assisted triage for public help requests, with a documented evaluation (see [Evaluation](#evaluation-of-the-request-triage-assistant)).
 
 This is the server half of the project. See the companion [rescuelink-client](https://github.com/nilanjanajui/rescuelink-client) repo for the frontend.
