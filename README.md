@@ -1,5 +1,7 @@
 # 🛟 RescueLink — Server
 
+![CI](https://github.com/nilanjanajui/rescuelink-server/actions/workflows/ci.yml/badge.svg)
+
 The backend API for **RescueLink**, a disaster relief coordination platform. Built with Node.js, Express, and TypeScript, backed by MongoDB. It also contains an AI-assisted triage for public help requests, with a documented evaluation (see [Evaluation](#evaluation-of-the-request-triage-assistant)).
 
 This is the server half of the project. See the companion [rescuelink-client](https://github.com/nilanjanajui/rescuelink-client) repo for the frontend.
@@ -24,6 +26,7 @@ This is the server half of the project. See the companion [rescuelink-client](ht
 - Better Auth (server-side integration)
 - Groq (`groq-sdk`, model `openai/gpt-oss-120b`) for request triage suggestions
 - Tests with `node:test` run through `tsx`
+- GitHub Actions CI: type-check and tests on every push to `main` and every pull request
 
 ---
 
@@ -94,7 +97,7 @@ If the AI is unavailable, the admin sees rule-based suggestions only.
 
 - Protected routes require a `verifyJWT` middleware token check.
 - `requireRole('admin')` restricts administrative routes.
-- Supported User Roles: `user`, `admin`, `tenant` (browse-only).
+- Supported user roles: `user`, `admin`, `Tenant` (browse-only).
 
 ---
 
@@ -153,9 +156,9 @@ npx tsc --noEmit
   - **75 for tuning** (batches x, y, z), used to choose the prompt, keywords and rules.
   - **150 first test set** (batches a–f), run once on frozen code (v1, tag `eval-freeze-2`). I read its errors afterwards and built v2 from them, so it is not a clean test of v2.
   - **150 fresh test set** (batches g–l), never used for any change. Both v1 and v2 were run on it once.
-- Messages were drafted by Claude and labelled by me using `eval/LABELLING.md` (I reviewed every label myself).
+- Messages were drafted by Claude. I labelled them using `eval/LABELLING.md` and reviewed all 375 labels myself.
 - 24 of 150 messages in each test set contain prompt-injection text (16%), far more than real traffic would.
-- One labeller. Inter-rater agreement was not measured.
+- One labeller. Inter-rater agreement was not measured, so label errors would not show up in these numbers.
 - The first 15 test rows of batch z were run early, so I moved them into the tuning set.
 
 ### Results
@@ -211,8 +214,3 @@ Message text with phone numbers masked is sent to Groq, a third-party processor.
 ### Data credit
 Place names come from the Bangladesh GeoCode dataset; see `src/services/requestParsing/data/NOTICE.md`.
 
----
-
-## 📄 License
-
-Built for educational/demo purposes as part of a full-stack TypeScript Project.
