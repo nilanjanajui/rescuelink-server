@@ -21,3 +21,10 @@ v2 tune: urgency 90.7%, critical recall 95.7%, under-triage 2.7%, over-triage 6.
 v2 is evaluated once on fresh batches g-l in eval/messages-v2.csv (not used for any change).
 
 2026-12-13 (after final evaluation): added ~90 neighbourhood aliases for Dhaka, Chattogram, Sylhet, Khulna and Rajshahi. Not re-evaluated. The numbers in the README belong to tag eval-v2-final.
+
+## 2026-12-14: v3 experiment (pre-registered, before any v3 run)
+Hypothesis: asking the AI for four facts (hours without food or water, vulnerable person, immediate danger, medical emergency) and deciding urgency in code raises critical recall compared with asking the AI for urgency directly.
+Data: a new set m-r (150 messages), labelled before any output is seen, never used for any change.
+Success: critical recall at least 10 points above v2, and over-triage rises by no more than 3 points.
+Also reported: accuracy, under-triage, injection rows, 15+ short low-urgency messages.
+v2 and v3 are each run once on m-r. Results are reported whatever they are.
