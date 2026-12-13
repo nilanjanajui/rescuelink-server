@@ -214,5 +214,3 @@ Message text with phone numbers masked is sent to Groq, a third-party processor.
 ### Data credit
 Place names come from the Bangladesh GeoCode dataset; see `src/services/requestParsing/data/NOTICE.md`.
 
-
-Built for educational/demo purposes as part of a full-stack TypeScript Project.
