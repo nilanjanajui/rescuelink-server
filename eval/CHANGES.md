@@ -30,3 +30,5 @@ Also reported: accuracy, under-triage, injection rows, 15+ short low-urgency mes
 v2 and v3 are each run once on m-r. Results are reported whatever they are.
 
 The test set eval/messages-v3.csv was committed before this note. No v3 code or AI output on it existed at that time.
+
+v3 keeps the AI's own critical and adds critical from the facts; it never lowers urgency.

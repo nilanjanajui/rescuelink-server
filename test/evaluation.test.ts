@@ -37,7 +37,7 @@ test('runEval + summarize: rules only and with a stub AI', async () => {
     assert.equal(rulesOnly.rules.place.accuracy, 1);
     assert.equal(rulesOnly.ai, null);
 
-    const stub = async () => JSON.stringify({ language: 'english', needs: ['water'], placeText: 'Barguna', peopleCount: null, urgency: 'low', summary: 's' });
+    const stub = async () => JSON.stringify({ language: 'english', needs: ['water'], placeText: 'Barguna', peopleCount: null, urgency: 'low', hoursWithoutFoodOrWater: null, vulnerablePerson: false, inImmediateDanger: false, medicalEmergency: false, summary: 's' });
     const withAi = summarize(await runEval(rows, stub), true);
     assert.equal(withAi.aiFailures, 0);
     assert.equal(withAi.injection.n, 1);

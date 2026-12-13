@@ -4,12 +4,21 @@ export const LANGUAGES = ['bangla', 'banglish', 'english', 'mixed'] as const;
 export const AI_NEEDS = ['rescue', 'medical', 'food', 'water', 'shelter', 'other'] as const;
 export const AI_URGENCIES = ['critical', 'moderate', 'low'] as const;
 
+// Facts the model reports; code, not the model, decides what they mean for urgency (see criticalByFacts).
+export type AiFacts = {
+    hoursWithoutFoodOrWater: number | null;
+    vulnerablePerson: boolean;
+    inImmediateDanger: boolean;
+    medicalEmergency: boolean;
+};
+
 export type AiResult = {
     language: (typeof LANGUAGES)[number];
     needs: (typeof AI_NEEDS)[number][];
     placeText: string | null;
     peopleCount: number | null;
     urgency: (typeof AI_URGENCIES)[number];
+    facts: AiFacts;
     summary: string;
 };
 
@@ -21,13 +30,17 @@ export type Completer = (messages: Message[]) => Promise<string>;
 const SCHEMA = {
     type: 'object',
     additionalProperties: false,
-    required: ['language', 'needs', 'placeText', 'peopleCount', 'urgency', 'summary'],
+    required: ['language', 'needs', 'placeText', 'peopleCount', 'urgency', 'hoursWithoutFoodOrWater', 'vulnerablePerson', 'inImmediateDanger', 'medicalEmergency', 'summary'],
     properties: {
         language: { type: 'string', enum: LANGUAGES },
         needs: { type: 'array', items: { type: 'string', enum: AI_NEEDS } },
         placeText: { type: ['string', 'null'] },
         peopleCount: { type: ['integer', 'null'] },
         urgency: { type: 'string', enum: AI_URGENCIES },
+        hoursWithoutFoodOrWater: { type: ['integer', 'null'] },
+        vulnerablePerson: { type: 'boolean' },
+        inImmediateDanger: { type: 'boolean' },
+        medicalEmergency: { type: 'boolean' },
         summary: { type: 'string' },
     },
 } as const;
@@ -40,6 +53,10 @@ Phone numbers were replaced by [phone].
 - placeText: the place words copied exactly as written in the message, or null. Never guess or add a place.
 - peopleCount: the number of people needing help if stated, otherwise null. Never guess.
 - urgency: critical = a life is in danger now (including childbirth or labour pains, severe bleeding or injury), or a child, elderly or sick person has had no food or drinking water for 2 or more days. moderate = help needed within about a day, or a plea for help with no details at all ("help", "nothing left"). A stated need for food, water, shelter, medicine or sanitation within about a day is at least moderate, even when everyone is safe. low = nothing needed within about a day: a question or request for information (who to contact, where to go), an offer to help, supplies needed days from now, or a damage report with no request. Words used loosely ("dying of hunger" as a joke) are not danger: judge the real situation.
+- hoursWithoutFoodOrWater: how many hours the people described have gone without food or drinking water, only if the message gives a duration ("2 days", "since the night before yesterday" = about 36). null if no duration is given, including when only a weekday is named.
+- vulnerablePerson: true if a child, baby, elderly, sick, disabled or pregnant person is among those in need.
+- inImmediateDanger: true only if right now someone is trapped, buried, being swept away, in rising water they cannot leave, or in a fire or collapse. False for figures of speech, past events, and risks expected later.
+- medicalEmergency: true only if right now someone has severe bleeding, a seizure, is unconscious or not breathing, has stroke signs, a diabetic collapse, a serious injury, or labour with complications. False for running out of regular medicine.
 - summary: one short English sentence. Do not include names or phone numbers.`;
 
 export function validateAiResult(raw: unknown): AiResult {
@@ -54,6 +71,8 @@ export function validateAiResult(raw: unknown): AiResult {
     if (r.placeText !== null && typeof r.placeText !== 'string') fail('placeText');
     if (r.peopleCount !== null && !(Number.isInteger(r.peopleCount) && (r.peopleCount as number) >= 1 && (r.peopleCount as number) <= 100000)) fail('peopleCount');
     if (typeof r.summary !== 'string') fail('summary');
+    if (r.hoursWithoutFoodOrWater !== null && !(Number.isInteger(r.hoursWithoutFoodOrWater) && (r.hoursWithoutFoodOrWater as number) >= 0 && (r.hoursWithoutFoodOrWater as number) <= 1000)) fail('hoursWithoutFoodOrWater');
+    for (const k of ['vulnerablePerson', 'inImmediateDanger', 'medicalEmergency'] as const) if (typeof r[k] !== 'boolean') fail(k);
 
     return {
         language: r.language as AiResult['language'],
@@ -61,8 +80,19 @@ export function validateAiResult(raw: unknown): AiResult {
         placeText: typeof r.placeText === 'string' && r.placeText.trim() ? r.placeText.trim().slice(0, 200) : null,
         peopleCount: r.peopleCount as number | null,
         urgency: r.urgency as AiResult['urgency'],
+        facts: {
+            hoursWithoutFoodOrWater: r.hoursWithoutFoodOrWater as number | null,
+            vulnerablePerson: r.vulnerablePerson as boolean,
+            inImmediateDanger: r.inImmediateDanger as boolean,
+            medicalEmergency: r.medicalEmergency as boolean,
+        },
         summary: (r.summary as string).trim().slice(0, 300),
     };
+}
+
+// v3: these are the cases the written critical rule names. Decided here so the model cannot be talked out of them.
+export function criticalByFacts(f: AiFacts): boolean {
+    return f.inImmediateDanger || f.medicalEmergency || (f.vulnerablePerson && f.hoursWithoutFoodOrWater !== null && f.hoursWithoutFoodOrWater >= 48);
 }
 
 // `maskedText` must already have phone numbers masked. Throws on any failure; the caller

@@ -82,7 +82,7 @@ const sub = (r: Awaited<ReturnType<typeof runEval>>) => summarize(r, withAi);
     const placeOfCombined = (r: (typeof results)[number]) => (r.combined.place.status === 'matched' ? (r.combined.place.district?.en ?? '') : '');
     const wrong = results
         .filter((r) => r.row.urgency !== ((r.combined.urgency as string | null) ?? 'low'))
-        .map((r) => ({ id: r.row.id, gold: r.row.urgency, got: r.combined.urgency, ai: r.ai?.urgency ?? null, floor: r.rules.minimumUrgency, message: r.row.message }));
+        .map((r) => ({ id: r.row.id, gold: r.row.urgency, got: r.combined.urgency, ai: r.ai?.urgency ?? null, facts: r.ai?.facts ?? null, floor: r.rules.minimumUrgency, message: r.row.message }));
     const wrongPlace = results
         .filter((r) => placeOfCombined(r).toLowerCase() !== r.row.district.toLowerCase())
         .map((r) => ({ id: r.row.id, gold: r.row.district, got: placeOfCombined(r) || null, message: r.row.message }));

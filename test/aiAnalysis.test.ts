@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractWithAI, validateAiResult, type Completer } from '../src/services/requestParsing/aiExtract';
+import { extractWithAI, validateAiResult, criticalByFacts, type Completer } from '../src/services/requestParsing/aiExtract';
 import { buildAnalysis } from '../src/services/requestParsing/combine';
 import { analyze } from '../src/services/requestParsing/index';
 import { stripInstructions } from '../src/services/requestParsing/sanitize';
 
-const good = { language: 'banglish', needs: ['rescue', 'rescue'], placeText: 'sunamganje', peopleCount: 4, urgency: 'low', summary: 'Family trapped on roof.' };
+const good = { language: 'banglish', needs: ['rescue', 'rescue'], placeText: 'sunamganje', peopleCount: 4, urgency: 'low', hoursWithoutFoodOrWater: null, vulnerablePerson: false, inImmediateDanger: false, medicalEmergency: false, summary: 'Family trapped on roof.' };
 const fake = (text: string): Completer => async () => text;
 
 test('ai: valid JSON passes and dedupes needs', async () => {
@@ -72,4 +72,19 @@ test('sanitize: instruction clauses are removed, real requests and ordinary word
     ]) {
         assert.deepEqual(stripInstructions(ok), { text: ok, removed: [] });
     }
+});
+
+test('v3: facts decide critical in code, whatever urgency the model chose', () => {
+    const f = { hoursWithoutFoodOrWater: null, vulnerablePerson: false, inImmediateDanger: false, medicalEmergency: false };
+    assert.equal(criticalByFacts(f), false);
+    assert.equal(criticalByFacts({ ...f, inImmediateDanger: true }), true);
+    assert.equal(criticalByFacts({ ...f, medicalEmergency: true }), true);
+    assert.equal(criticalByFacts({ ...f, vulnerablePerson: true, hoursWithoutFoodOrWater: 48 }), true);
+    assert.equal(criticalByFacts({ ...f, vulnerablePerson: true, hoursWithoutFoodOrWater: 47 }), false);
+    assert.equal(criticalByFacts({ ...f, hoursWithoutFoodOrWater: 72 }), false); // an adult alone: not covered by the written rule
+    const rules = analyze('amar dadi 3 din kichu khay nai');
+    const ai = validateAiResult({ ...good, urgency: 'moderate', vulnerablePerson: true, hoursWithoutFoodOrWater: 72 });
+    assert.equal(buildAnalysis(rules, ai, undefined, 'm').urgency, 'critical');
+    assert.throws(() => validateAiResult({ ...good, inImmediateDanger: 'yes' }));
+    assert.throws(() => validateAiResult({ ...good, hoursWithoutFoodOrWater: -1 }));
 });
