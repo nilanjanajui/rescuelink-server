@@ -94,5 +94,393 @@
     {
         "alias": "চট্টগ্রাম",
         "district": "Chattogram"
+    },
+    {
+        "alias": "banani",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "বনানী",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "badda",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "বাড্ডা",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "mohakhali",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "মহাখালী",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "tejgaon",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "তেজগাঁও",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "farmgate",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "ফার্মগেট",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "shahbagh",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "শাহবাগ",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "paltan",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "পল্টন",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "malibagh",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "মালিবাগ",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "rampura",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "রামপুরা",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "khilgaon",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "খিলগাঁও",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "jatrabari",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "যাত্রাবাড়ী",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "shyamoli",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "শ্যামলী",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "kallyanpur",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "কল্যাণপুর",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "lalbagh",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "লালবাগ",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "bashundhara",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "বসুন্ধরা",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "baridhara",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "বারিধারা",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "azimpur",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "আজিমপুর",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "pallabi",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "পল্লবী",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "kafrul",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "কাফরুল",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "mugda",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "মুগদা",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "basabo",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "বাসাবো",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "kamrangirchar",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "কামরাঙ্গীরচর",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "sabujbagh",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "সবুজবাগ",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "gabtoli",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "ধানমন্ডি",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "গুলশান",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "মতিঝিল",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "মোহাম্মদপুর",
+        "district": "Dhaka"
+    },
+    {
+        "alias": "bahaddarhat",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "বহদ্দারহাট",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "muradpur",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "মুরাদপুর",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "panchlaish",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "পাঁচলাইশ",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "double mooring",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "ডবলমুরিং",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "bakalia",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "বাকলিয়া",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "chandgaon",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "চান্দগাঁও",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "kalurghat",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "কালুরঘাট",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "bayezid",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "বায়েজিদ",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "sholoshahar",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "ষোলশহর",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "খুলশী",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "পতেঙ্গা",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "আগ্রাবাদ",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "হালিশহর",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "লালখান বাজার",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "lalkhan bazar",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "jamalkhan",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "জামালখান",
+        "district": "Chattogram"
+    },
+    {
+        "alias": "zindabazar",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "জিন্দাবাজার",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "ambarkhana",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "amberkhana",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "আম্বরখানা",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "subid bazar",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "সুবিদবাজার",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "bondor bazar",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "বন্দর বাজার",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "shahjalal upashahar",
+        "district": "Sylhet"
+    },
+    {
+        "alias": "sonadanga",
+        "district": "Khulna"
+    },
+    {
+        "alias": "সোনাডাঙ্গা",
+        "district": "Khulna"
+    },
+    {
+        "alias": "khalishpur",
+        "district": "Khulna"
+    },
+    {
+        "alias": "খালিশপুর",
+        "district": "Khulna"
+    },
+    {
+        "alias": "boalia",
+        "district": "Rajshahi"
+    },
+    {
+        "alias": "বোয়ালিয়া",
+        "district": "Rajshahi"
+    },
+    {
+        "alias": "motihar",
+        "district": "Rajshahi"
+    },
+    {
+        "alias": "মতিহার",
+        "district": "Rajshahi"
+    },
+    {
+        "alias": "rajpara",
+        "district": "Rajshahi"
+    },
+    {
+        "alias": "রাজপাড়া",
+        "district": "Rajshahi"
     }
 ]

@@ -19,3 +19,5 @@ Floor no longer overrides AI (only used if AI fails). Short message (50 chars or
 A prompt that listed example critical situations lowered critical recall on tune (95.7% to 87.0%: diabetic crisis and stroke signs missed). Reverted to the shorter wording.
 v2 tune: urgency 90.7%, critical recall 95.7%, under-triage 2.7%, over-triage 6.7%.
 v2 is evaluated once on fresh batches g-l in eval/messages-v2.csv (not used for any change).
+
+2026-12-13 (after final evaluation): added ~90 neighbourhood aliases for Dhaka, Chattogram, Sylhet, Khulna and Rajshahi. Not re-evaluated. The numbers in the README belong to tag eval-v2-final.
