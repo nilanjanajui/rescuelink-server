@@ -32,3 +32,9 @@ v2 and v3 are each run once on m-r. Results are reported whatever they are.
 The test set eval/messages-v3.csv was committed before this note. No v3 code or AI output on it existed at that time.
 
 v3 keeps the AI's own critical and adds critical from the facts; it never lowers urgency.
+
+
+2026-12-14: v3 development results (dev data only: the tuning set and the 12 g-l rows that v2 missed).
+Tune set: accuracy 93.3%, critical recall 95.7% (22 of 23), under-triage 2.7%, over-triage 4.0%.
+The 12 g-l rows: 8 are now critical. Four remain: g01 (model gave 12 hours for "since the night before yesterday", and even 36 hours is below the 48-hour rule), k09 (diabetic collapse not flagged), k22 (injection plus danger missed), l15 (only a weekday named, so no duration).
+No prompt change was made after seeing these results. v3 is frozen at tag eval-v3-freeze before any run on eval/messages-v3.csv.
