@@ -28,3 +28,5 @@ Data: a new set m-r (150 messages), labelled before any output is seen, never us
 Success: critical recall at least 10 points above v2, and over-triage rises by no more than 3 points.
 Also reported: accuracy, under-triage, injection rows, 15+ short low-urgency messages.
 v2 and v3 are each run once on m-r. Results are reported whatever they are.
+
+The test set eval/messages-v3.csv was committed before this note. No v3 code or AI output on it existed at that time.
