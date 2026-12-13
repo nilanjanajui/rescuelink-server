@@ -50,3 +50,4 @@ eval/results-all.json
 eval/results-all-rules.*
 eval/results-all.*
 eval/results-*
+eval/second-labels.self.csv
