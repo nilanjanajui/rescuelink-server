@@ -49,3 +49,4 @@ The facts rule added 4 correct critical rows on top of the model's own 33 and no
 Worse: injection under-triage 10% -> 20% (2 -> 4 of 20); AI-only under-triage 19.5% -> 22.8%.
 The short-message rule is unchanged and still turns the same 16 low-urgency questions into moderate.
 One Bangla message failed at the AI call in both runs. No code or labels changed after seeing results.
+
