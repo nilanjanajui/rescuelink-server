@@ -1,5 +1,5 @@
 import { analyze, matchPlace } from './index';
-import type { AiResult } from './aiExtract';
+import { criticalByFacts, type AiResult } from './aiExtract';
 import { tokenize } from './normalize';
 
 type Rules = ReturnType<typeof analyze>;
@@ -21,7 +21,10 @@ export function buildAnalysis(rules: Rules, ai: AiResult | null, error?: string,
         if (message.includes(` ${tokenize(ai.placeText).join(' ')} `)) place = matchPlace(ai.placeText);
     }
     const shortPlea = place.status !== 'matched' && [...rules.masked.trim()].length <= SHORT_PLEA;
-    const urgency: Urgency | null = ai ? (ai.urgency === 'low' && shortPlea ? 'moderate' : ai.urgency) : rules.minimumUrgency;
+    // v3: facts that meet the critical rule make it critical whatever urgency the model chose; otherwise as in v2.
+    const urgency: Urgency | null = ai
+        ? criticalByFacts(ai.facts) ? 'critical' : ai.urgency === 'low' && shortPlea ? 'moderate' : ai.urgency
+        : rules.minimumUrgency;
     return {
         state: ai ? ('ok' as const) : ('failed' as const),
         error: ai ? undefined : error,
