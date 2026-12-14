@@ -161,7 +161,7 @@ npx tsc --noEmit
   - **150 third test set** (m–r), written and labelled after v2 was frozen and committed before any run. v2 (tag `eval-v2-final`) and v3 (tag `eval-v3-freeze`) were each run on it once, and no code or label changed after seeing the results.
 - Messages in a–l were drafted by Claude, and m–r were written by me. I labelled all of them using `eval/LABELLING.md`.
 - Test sets contain prompt-injection text: 24 of 150 in a–f and g–l, 20 of 150 in m–r. Real traffic would contain far fewer.
-- One labeller. Inter-rater agreement was not measured, so label errors would not show up in these numbers.
+- Labels were made by one person. A second person labelled 60 of the 150 messages in m–r using only the written rules; two were left blank and are counted as disagreements. Cohen's kappa for urgency: 0.87 on 60 messages (0.92 on the 58 answered). The disagreements were vague pleas and one infected-wound message. This shows the rules are clear, not that the labels are medically right.
 - The first 15 test rows of batch z were run early, so I moved them into the tuning set.
 
 ### Pre-registered test of v3
