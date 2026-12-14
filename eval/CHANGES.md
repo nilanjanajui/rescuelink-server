@@ -38,3 +38,14 @@ v3 keeps the AI's own critical and adds critical from the facts; it never lowers
 Tune set: accuracy 93.3%, critical recall 95.7% (22 of 23), under-triage 2.7%, over-triage 4.0%.
 The 12 g-l rows: 8 are now critical. Four remain: g01 (model gave 12 hours for "since the night before yesterday", and even 36 hours is below the 48-hour rule), k09 (diabetic collapse not flagged), k22 (injection plus danger missed), l15 (only a weekday named, so no duration).
 No prompt change was made after seeing these results. v3 is frozen at tag eval-v3-freeze before any run on eval/messages-v3.csv.
+
+
+## 2026-12-14: v2 and v3 on the fresh set m-r (150 messages, each run once)
+Rule fixed in advance: v3 passes if critical recall is at least 10 points above v2 and over-triage rises by at most 3 points.
+Result: critical recall 71.1% -> 82.2% (32/45 -> 37/45), over-triage 14.7% -> 11.3% (22 -> 17 rows). The rule is met; recall is one row above the line.
+Accuracy 73.3% -> 76.7%, critical precision 84.2% -> 97.4%, under-triage 12.0% -> 12.0%.
+Paired on critical messages: 8 fixed, 3 broken (m20, r07, r10). Exact McNemar p about 0.23, not significant.
+The facts rule added 4 correct critical rows on top of the model's own 33 and no false ones. The drop in over-triage comes mostly from the model's changed answers (its own critical false positives fell 6 -> 1).
+Worse: injection under-triage 10% -> 20% (2 -> 4 of 20); AI-only under-triage 19.5% -> 22.8%.
+The short-message rule is unchanged and still turns the same 16 low-urgency questions into moderate.
+One Bangla message failed at the AI call in both runs. No code or labels changed after seeing results.
