@@ -29,7 +29,7 @@ const analysisSchema = new Schema(
 const helpRequestSchema = new Schema(
     {
         message: { type: String, required: true, maxlength: 1000 },
-        phone: { type: String }, // removed 30 days after the request is closed
+        phone: { type: String }, // removed 30 days after the request is closed, or 90 days after it was sent if never closed
         location: {
             type: new Schema({ lat: Number, lng: Number }, { _id: false }),
             required: false,
