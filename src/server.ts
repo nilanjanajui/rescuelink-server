@@ -13,7 +13,7 @@ const start = async () => {
   try {
     await connectDB();
 
-    // Phone numbers of closed help requests are deleted after 30 days.
+    // Phone numbers are deleted 30 days after a request is closed, or 90 days after it was sent if never closed.
     const purge = () => purgeOldPhones().catch((err) => console.error('purgeOldPhones failed:', err));
     purge();
     setInterval(purge, 6 * 60 * 60 * 1000).unref();
